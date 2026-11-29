@@ -75,6 +75,9 @@ test('export de bout en bout', async (t) => {
   await t.test('précision à l’image (images 10 à 33 = 24 images)', async () => {
     const r = await run({ format: 'gif', startFrame: 10, endFrame: 33, width: 320, fps: 0, colors: 128, dither: 'bayer' });
     assert.strictEqual(frames(r.path), 24);
+    // MKV : temps arrondis à la milliseconde. L'image 8 arrive 291 ms après l'image 1, pour 291,67 ms demandées.
+    const short = await run({ format: 'gif', startFrame: 1, endFrame: 7, width: 160, fps: 0 });
+    assert.strictEqual(frames(short.path), 7);
   });
 
   await t.test('aller-retour, texte, sous-titres, recadrage', async () => {
