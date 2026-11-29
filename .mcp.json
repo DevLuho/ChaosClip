@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chaosclip": {
+      "command": "node",
+      "args": ["mcp.js"]
+    }
+  }
+}

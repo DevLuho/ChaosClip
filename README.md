@@ -250,6 +250,8 @@ Chaque push sur `main` et chaque pull request lancent les tests sur Windows et L
 
 **Appli Android** (`android/`) : le même serveur, lancé dans l'appli par [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile) et affiché dans une WebView ; ffmpeg et yt-dlp viennent de [youtubedl-android](https://github.com/yausername/youtubedl-android). `gradlew assembleDebug` dans `android/` construit un APK de test (Android SDK, NDK et CMake requis).
 
+**Claude Code** (`mcp.js`) : un serveur MCP local donne à Claude les outils `ouvrir`, `source`, `image`, `estimer`, `exporter`, `tache`, `annuler`, `file` et `historique`, pour ouvrir une vidéo, regarder une image, lancer un export et le suivre. Il est déclaré dans `.mcp.json` : lance `claude` à la racine du dépôt et accepte le serveur `chaosclip` (`/mcp` montre son état). Ailleurs : `claude mcp add chaosclip -- node C:\chemin\vers\ChaosClip\mcp.js`. Le script se branche sur le ChaosClip déjà ouvert, dont il lit le port dans `data/serveur.json` ; sinon il lance le serveur du dépôt sans fenêtre, avec ses données à part dans `%APPDATA%\chaosclip-mcp`. Pour toujours passer par le code du dépôt, même appli ouverte, donne-lui un dossier à lui dans `.mcp.json` : `"env": { "CHAOSCLIP_DATA": "C:\\chemin\\vers\\un\\dossier" }`. Il ne parle qu'en stdio et n'ouvre aucun port.
+
 ## Licence
 
 Licence MIT.

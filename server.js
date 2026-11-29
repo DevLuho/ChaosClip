@@ -228,6 +228,7 @@ app.post('/api/source', wrap(async (req, res) => {
   const src = await media.addSource(path.resolve(input), extra);
   res.json({ source: media.publicSource(src) });
 }));
+app.get('/api/source/:id', wrap(async (req, res) => res.json({ source: media.publicSource(getSource(req)) })));
 
 // Plusieurs URL (liste ou playlist) : téléchargées l'une après l'autre.
 app.post('/api/source/batch', wrap(async (req, res) => {
@@ -531,6 +532,8 @@ function start(port = PORT, { open = !process.env.NO_OPEN } = {}) {
     const server = app.listen(port, '127.0.0.1', () => {
       const url = `http://localhost:${server.address().port}`;
       log.info(`ChaosClip ${env.VERSION} prêt sur ${url}`);
+      // Port de cette instance (data/serveur.json) : mcp.js s'y branche sans avoir à le deviner.
+      store.write('serveur', { port: server.address().port });
       ytdlp.ensure().catch(() => {});
       series.resume();
       if (open) {
