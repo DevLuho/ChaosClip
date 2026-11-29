@@ -199,10 +199,71 @@ test('export de bout en bout', async (t) => {
     assert.ok(small.fitsMax && small.bytes <= 0.05 * 1048576, JSON.stringify(small.attempts));
   });
 
+  await t.test('WebP encodé en morceaux puis recollé : mêmes images et mêmes durées que d’un seul tenant', async (tt) => {
+    const cores = os.availableParallelism;
+    tt.after(() => { os.availableParallelism = cores; });
+    // Images (blocs ANMF) d'un WebP animé : octets, durée, et « sans mélange » qui marque la première d'un morceau.
+    const images = (file) => {
+      const b = fs.readFileSync(file);
+      assert.strictEqual(b.readUInt32LE(4) + 8, b.length);
+      const list = [];
+      for (let o = 12; o < b.length; o += 8 + b.readUInt32LE(o + 4) + (b.readUInt32LE(o + 4) % 2)) {
+        if (b.toString('ascii', o, o + 4) === 'ANMF') list.push({ ms: b.readUIntLE(o + 20, 3), first: !!(b[o + 23] & 2), bytes: b.subarray(o, o + 8 + b.readUInt32LE(o + 4)) });
+      }
+      return list;
+    };
+    // Ralenti ×0,5 : 132 images de sortie, coupées en deux morceaux.
+    const slow = { start: 0, end: 65, speed: 0.5 };
+    os.availableParallelism = () => 1;
+    const whole = images((await run({ format: 'webp', fps: 24, segments: [slow] })).path);
+    os.availableParallelism = () => 8;
+    const joined = images((await run({ format: 'webp', fps: 24, segments: [slow] })).path);
+    assert.strictEqual(whole.filter((image) => image.first).length, 1);
+    assert.strictEqual(joined.filter((image) => image.first).length, 2);
+    assert.strictEqual(joined.length, whole.length);
+    assert.ok(joined.every((image, i) => Math.abs(image.ms - whole[i].ms) <= 1), `durées ${joined.map((image) => image.ms)} et ${whole.map((image) => image.ms)}`);
+    const total = (list) => list.reduce((sum, image) => sum + image.ms, 0);
+    assert.ok(Math.abs(total(joined) - total(whole)) <= 3 && Math.abs(total(joined) - 5500) <= 3, `${total(joined)} ms, ${total(whole)} ms`);
+    // Le premier morceau part du même endroit que l'export d'un seul tenant : ses images en sont, à l'octet près.
+    assert.ok(joined.slice(0, 20).every((image, i) => image.bytes.equals(whole[i].bytes)), 'premier morceau');
+    // Suivi d'une image figée 3 s : un morceau d'images toutes identiques, que l'encodeur rend en image fixe.
+    const held = images((await run({ format: 'webp', fps: 24, segments: [slow, { start: 100, end: 100, hold: 3 }] })).path);
+    assert.strictEqual(held.filter((image) => image.first).length, 3);
+    assert.strictEqual(held.length, joined.length + 1);
+    assert.ok(held.at(-1).first && Math.abs(held.at(-1).ms - 3042) <= 1, `${held.at(-1).ms} ms`);
+  });
+
   await t.test('historique', async () => {
     const h = await call('GET', '/api/history');
     assert.ok(h.items.length >= 10 && h.items.every((e) => e.exists));
   });
+});
+
+test('découpe en morceaux : chaque image source une seule fois, coupes sur des images de sortie entières', () => {
+  const B = require('../lib/build');
+  const info = { fps: 60, duration: 100, width: 1920, height: 1080 };
+  const cut = (settings, fo, max = 8) => B.pieces(B.normalize({ format: 'webp', ...settings }, info), info, fo, max);
+  // 60 → 20 i/s : une image de sortie toutes les 3 images source (toutes les 6 à vitesse ×2).
+  const parts = cut({ segments: [{ start: 100, end: 921 }, { start: 2000, end: 2299, speed: 2, hold: 1 }] }, 20);
+  assert.ok(parts.length >= 6 && parts.length <= 8, `${parts.length} morceaux`);
+  const flat = parts.flat();
+  assert.strictEqual(flat[0].start, 100);
+  assert.strictEqual(flat.at(-1).end, 2299);
+  flat.slice(1).forEach((g, i) => {
+    assert.ok(g.start === flat[i].end + 1 || (flat[i].end === 921 && g.start === 2000), `${flat[i].end} puis ${g.start}`);
+    assert.strictEqual((g.start - (g.start < 2000 ? 100 : 2000)) % (g.start < 2000 ? 3 : 6), 0);
+  });
+  assert.deepStrictEqual(flat.filter((g) => g.hold).map((g) => g.end), [2299]);
+  // 23,976 → 20 i/s : aucune coupe exacte, mais le compte d'images de sortie reste le même.
+  const film = { fps: 24000 / 1001, duration: 100, width: 1920, height: 1080 };
+  const n = B.normalize({ format: 'webp', startFrame: 0, endFrame: 999 }, film);
+  const count = (segments) => segments.reduce((sum, g) => sum + Math.round(g.duration * 20), 0);
+  assert.strictEqual(B.pieces(n, film, 20, 8).reduce((sum, part) => sum + count(part), 0), count(n.segments));
+  // Trop court, un seul cœur, ou un réglage qui dépend du temps écoulé : pas de découpe.
+  assert.strictEqual(cut({ startFrame: 0, endFrame: 40 }, 20), null);
+  assert.strictEqual(cut({ startFrame: 0, endFrame: 999 }, 20, 1), null);
+  assert.strictEqual(cut({ startFrame: 0, endFrame: 999, texts: [{ content: 'x' }] }, 20), null);
+  assert.strictEqual(cut({ startFrame: 0, endFrame: 999, format: 'gif' }, 20), null);
 });
 
 test('image fixe : aperçu prêt d’office, export depuis l’original', async () => {
