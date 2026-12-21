@@ -329,6 +329,26 @@ test('fichier où ffmpeg ne sait pas se placer (RoQ, WebP animé) : copie de tra
   assert.strictEqual(frames(r.path), 15);
 });
 
+test('.ts et .mpg : image exacte et export sur la bonne image, pas sur l’image clé suivante', async () => {
+  // Une image clé toutes les 25 images. Lu tel quel, ffmpeg rend l'image 25 pour la 13, et rien après la 75.
+  for (const [name, ...codec] of [['tele.ts', '-c:v', 'libx264', '-pix_fmt', 'yuv420p'], ['dvd.mpg', '-c:v', 'mpeg2video', '-bf', '2']]) {
+    const file = path.join(tmp, name);
+    spawnSync(ffmpeg, ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=64x64:rate=25:duration=4', '-f', 'lavfi', '-i', 'sine=duration=4', ...codec, '-g', '25', file]);
+    const { source } = await post('/api/source', { input: file });
+    assert.deepStrictEqual([source.path, source.info.hasAudio], [file, true]);
+    const raw = (input, ...filter) => spawnSync(ffmpeg, ['-v', 'error', '-i', input, ...filter, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-']).stdout;
+    const all = raw(file, '-vf', 'scale=16:16', '-fps_mode', 'passthrough');
+    const nearest = (px) => {
+      const gaps = Array.from({ length: all.length / px.length }, (_, k) => px.reduce((sum, value, i) => sum + Math.abs(value - all[k * px.length + i]), 0));
+      return gaps.indexOf(Math.min(...gaps));
+    };
+    for (const k of [13, 60, 98]) assert.strictEqual(nearest(raw(await fetched(`/api/frame/${source.id}?f=${k}`), '-vf', 'scale=16:16')), k, name);
+    const r = await job(await post(`/api/export/${source.id}`, { settings: { format: 'gif', startFrame: 13, endFrame: 27, fps: 0 } }));
+    assert.strictEqual(frames(r.path), 15, name);
+    assert.strictEqual(nearest(raw(r.path, '-vf', 'scale=16:16', '-frames:v', '1')), 13, name);
+  }
+});
+
 test('cadence annoncée un peu fausse : lecteur, image et export tombent sur les vraies images', async () => {
   // 30 i/s annoncées, images réellement à 29,9 i/s (cas des WebM de YouTube) : l'écart atteint presque une image à la fin.
   // Fabriquée en deux temps pour que l'annonce ne dépende pas de la plateforme : vidéo à 30 i/s fixes, puis
