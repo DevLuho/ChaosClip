@@ -17,7 +17,8 @@ export function loadVideo(src, frame = null) {
   loadEvents = new AbortController();
   $('empty').hidden = true;
   $('stage').hidden = false;
-  $('unplayable').hidden = !src.needsProxy;
+  $('unplayable').hidden = true;
+  if (src.needsProxy) unplayable(src);
   // Lue au dernier moment : le montage d'un onglet ou d'un projet est remis juste après cet appel.
   const resume = () => frame ?? resumePosition(src) ?? state.doc.sel.start;
   // Aperçu allégé : essayé avec le moteur Chromium seulement (l'appli, Chrome, Edge), les autres lisent le fichier tel quel.
@@ -170,9 +171,19 @@ function lightVideo(src, resume) {
   video.src = URL.createObjectURL(ms);
 }
 
-video.addEventListener('error', () => { if (ctx.source) $('unplayable').hidden = false; });
+// Source que le lecteur ne lit pas (format, conteneur, carte graphique) : sa copie d'aperçu part d'office, une fois.
+// Le bandeau ne la propose que si elle a été annulée ou a échoué.
+// shortcut: une copie annulée repart à la prochaine ouverture du fichier ; retenir le refus par fichier si ça gêne.
+const proxying = new Set(); // sources dont la copie est en cours
+const autoProxied = new Set(); // sources dont la copie est déjà partie d'office
+function unplayable(src) {
+  if (!src.proxied && !autoProxied.has(src.id)) { autoProxied.add(src.id); makeProxy(src); }
+  $('unplayable').hidden = proxying.has(src.id);
+}
+// Aperçu allégé (adresse blob:) : lightVideo traite lui-même ses échecs, en relisant le fichier tel quel.
+video.addEventListener('error', () => { if (ctx.source && !video.src.startsWith('blob:')) unplayable(ctx.source); });
 video.addEventListener('loadedmetadata', () => {
-  if (ctx.source && !video.videoWidth) $('unplayable').hidden = false;
+  if (ctx.source && !video.videoWidth) unplayable(ctx.source);
 });
 let buffering;
 let awaited = false; // aperçu allégé : l'image affichée n'est pas encore reçue (lightVideo)
@@ -188,20 +199,23 @@ function buffer() {
 for (const type of ['loadstart', 'waiting', 'stalled']) video.addEventListener(type, buffer);
 for (const type of ['loadeddata', 'canplay', 'playing', 'seeked', 'error', 'emptied']) video.addEventListener(type, stopBuffering);
 
-$('proxyBtn').addEventListener('click', () => {
-  if (!ctx.source) return;
-  const sourceId = ctx.source.id;
+function makeProxy(src) {
+  if (proxying.has(src.id)) return;
+  proxying.add(src.id);
   const tabId = ctx.tabId;
-  const frame = currentFrame();
-  return runAction(`proxy:${sourceId}`, t('Conversion'), async (activity) => {
-    const { job } = await api(`/api/proxy/${sourceId}`, {});
+  runAction(`proxy:${src.id}`, t('Conversion'), async (activity) => {
+    const { job } = await api(`/api/proxy/${src.id}`, {});
     const source = await activity.wait(job);
     emit('sourceUpdate', { tabId, source });
     if (ctx.tabId !== tabId) return;
     ctx.source = source;
-    loadVideo(source, frame);
-  }, { host: $('playerActivity') });
-});
+    loadVideo(source, shown >= 0 ? shown : null); // là où on a navigué entre-temps, sinon reprise habituelle
+  }, { host: $('playerActivity') }).finally(() => {
+    proxying.delete(src.id);
+    if (ctx.source?.id === src.id && !ctx.source.proxied) $('unplayable').hidden = false;
+  });
+}
+$('proxyBtn').addEventListener('click', () => { if (ctx.source) makeProxy(ctx.source); });
 
 // ---------- position ----------
 

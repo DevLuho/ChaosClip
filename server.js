@@ -84,6 +84,7 @@ function openFiles() {
   const keep = series.protectedFiles();
   for (const source of media.sources.values()) {
     keep.add(source.path);
+    keep.add(source.input);
     keep.add(source.playPath);
     for (const sub of source.externalSubs) keep.add(sub.path);
   }

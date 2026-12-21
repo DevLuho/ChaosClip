@@ -273,6 +273,62 @@ test('image fixe : aperçu prêt d’office, export depuis l’original', async 
   assert.deepStrictEqual(dims(r.path), [64, 64]);
 });
 
+// Clip d'essai dans un format que le lecteur ne lit pas.
+const clip = (name, seconds, ...args) => {
+  const file = path.join(tmp, name);
+  spawnSync(ffmpeg, ['-y', '-f', 'lavfi', '-i', `testsrc2=size=64x64:rate=10:duration=${seconds}`, ...args, file]);
+  return file;
+};
+
+test('format que le lecteur ne lit pas : aperçu prêt d’office s’il est court, demandé par le lecteur sinon', async () => {
+  const short = (await post('/api/source', { input: clip('court.gif', 2) })).source;
+  assert.deepStrictEqual([short.info.vcodec, short.proxied, short.needsProxy], ['gif', true, false]);
+  const long = (await post('/api/source', { input: clip('long.gif', 31) })).source;
+  assert.deepStrictEqual([long.proxied, long.needsProxy], [false, true]);
+  // Hors des quelques formats lus par le lecteur, tout passe par une copie : pas de liste à tenir à jour.
+  const old = (await post('/api/source', { input: clip('ancien.avi', 2, '-c:v', 'mjpeg') })).source;
+  assert.deepStrictEqual([old.info.vcodec, old.proxied], ['mjpeg', true]);
+  const direct = (await post('/api/source', { input: src })).source;
+  assert.deepStrictEqual([direct.proxied, direct.needsProxy], [false, false]);
+});
+
+test('copie d’aperçu à cadence irrégulière : chaque image à son temps, sans image B', async () => {
+  // Une image tenue une seconde au milieu. Avec des images B ou des temps arrondis, le lecteur montre l'image d'à côté.
+  const gif = clip('pause.gif', 2, '-vf', "setpts='if(gte(N,10),PTS+1/TB,PTS)'", '-fps_mode', 'passthrough');
+  const { source } = await post('/api/source', { input: gif });
+  assert.ok(source.proxied);
+  const times = (file) => spawnSync(ffprobe, ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'packet=pts_time,dts_time', '-of', 'csv=p=0', file])
+    .stdout.toString().trim().split(/\r?\n/).map((line) => line.split(',').map(Number));
+  const copy = times(await fetched(`/api/media/${source.id}`));
+  assert.deepStrictEqual(copy.map(([pts]) => pts), times(gif).map(([pts]) => pts));
+  assert.ok(copy.every(([pts, dts]) => pts === dts));
+});
+
+test('fichier sans durée annoncée (APNG) : durée et nombre d’images lus dans les paquets', async () => {
+  const { source } = await post('/api/source', { input: clip('anime.apng', 2, '-f', 'apng') });
+  assert.strictEqual(source.info.duration, 2);
+  const r = await job(await post(`/api/export/${source.id}`, { settings: { format: 'gif', startFrame: 10, endFrame: 19, fps: 0 } }));
+  assert.strictEqual(frames(r.path), 10);
+});
+
+test('fichier où ffmpeg ne sait pas se placer (RoQ, WebP animé) : copie de travail, image exacte et export', async () => {
+  const roq = path.join(tmp, 'anime.roq');
+  spawnSync(ffmpeg, ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=64x64:rate=30:duration=2', roq]);
+  // Dans ce fichier, un saut de ffmpeg renvoie zéro image : sans copie de travail, ni frise, ni image exacte, ni export.
+  const { source } = await post('/api/source', { input: roq });
+  assert.deepStrictEqual([source.info.vcodec, source.info.duration, source.path, source.proxied], ['roq', 2, roq, true]);
+  // L'image 40 rendue par l'appli est la 41e du fichier, pas une voisine (à la conversion des couleurs près).
+  const raw = (file, ...filter) => spawnSync(ffmpeg, ['-v', 'error', '-i', file, ...filter, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-']).stdout;
+  const got = raw(await fetched(`/api/frame/${source.id}?f=40`), '-vf', 'scale=16:16');
+  const real = raw(roq, '-vf', 'select=between(n\\,39\\,41),scale=16:16', '-fps_mode', 'passthrough');
+  assert.strictEqual(real.length, got.length * 3);
+  const gap = (k) => got.reduce((sum, value, i) => sum + Math.abs(value - real[k * got.length + i]), 0);
+  assert.ok(gap(1) < gap(0) && gap(1) < gap(2), `écarts ${[0, 1, 2].map(gap)}`);
+  assert.ok((await fetch(`${base}/api/thumbs/${source.id}?h=54&from=1&cell=0.1&n=5&i=2`)).ok);
+  const r = await job(await post(`/api/export/${source.id}`, { settings: { format: 'gif', startFrame: 30, endFrame: 44, fps: 0 } }));
+  assert.strictEqual(frames(r.path), 15);
+});
+
 test('cadence annoncée un peu fausse : lecteur, image et export tombent sur les vraies images', async () => {
   // 30 i/s annoncées, images réellement à 29,9 i/s (cas des WebM de YouTube) : l'écart atteint presque une image à la fin.
   // Fabriquée en deux temps pour que l'annonce ne dépende pas de la plateforme : vidéo à 30 i/s fixes, puis
