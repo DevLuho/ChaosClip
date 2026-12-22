@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <sub>Capture réelle de la version 1.5.0 : recadrage 1:1, texte posé sur l'image, GIF exporté et pesé pour Discord. La vidéo affichée est une vidéo de test générée avec ffmpeg.</sub>
+  <sub>Captures réelles de la version 1.5.0 : les boutons sous la frise ont été réorganisés depuis. Ici, recadrage 1:1, texte posé sur l'image, GIF exporté et pesé pour Discord. La vidéo affichée est une vidéo de test générée avec ffmpeg.</sub>
 </p>
 
 ## En bref
@@ -43,7 +43,7 @@
 | | |
 |---|---|
 | 🎯 **Précis** | Tu choisis le début et la fin au numéro d'image, pas à la seconde. |
-| ⚖️ **Au bon poids** | Tu fixes un poids max (10 ou 20 Mio pour Discord, ou ta valeur) et l'export s'y tient tout seul. |
+| ⚖️ **Au bon poids** | Tu fixes un poids max (10 ou 20 Mo pour Discord, ou ta valeur) et l'export s'y tient tout seul. |
 | 🌐 **Toutes les sources** | Lien YouTube, TikTok, Twitch et [tous les sites gérés par yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md), fichier local, suite d'images, capture d'écran. |
 | 💬 **Prêt à partager** | Copier puis <kbd>Ctrl</kbd>+<kbd>V</kbd> dans Discord, glisser vers Discord, webhook, ou envoi sur ChaosBooru. |
 | 🏠 **Sur ton PC** | L'appli tourne en local et n'est joignable que depuis ta machine. ffmpeg est inclus, rien d'autre à installer. |
@@ -105,7 +105,7 @@
 
 **Préréglages Discord fournis**
 
-GIF standard (20 Mio), GIF léger (10 Mio), WebP léger, MP4 standard (20 Mio), emoji (128 px, 256 Ko), sticker (APNG 320 px, 512 Ko), avatar animé (GIF 512 px), bannière de profil (GIF 680×240). Tu peux enregistrer les tiens.
+GIF standard (20 Mo), GIF léger (10 Mo), WebP léger, MP4 standard (20 Mo), emoji (128 px, 256 Ko), sticker (APNG 320 px, 512 Ko), avatar animé (GIF 512 px), bannière de profil (GIF 680×240). Tu peux enregistrer les tiens.
 
 </td>
 </tr>
@@ -153,7 +153,9 @@ Android 7 ou plus récent. C'est la même appli que sur PC, adaptée au doigt, e
 
 Un export ou un téléchargement continue quand tu changes d'appli, et une notification prévient à la fin. L'appli propose ses mises à jour au démarrage : un appui, puis Android demande de confirmer.
 
-> Première version Android, mise au point sur émulateur : si quelque chose coince sur ton téléphone, signale-le dans les [Issues](https://github.com/DevLuho/ChaosClip/issues).
+Absents sur Android : la compression gifsicle des GIF, la capture d'écran, les cookies du navigateur, le choix du dossier de sortie et l'aperçu allégé des vidéos très lourdes.
+
+> Appli Android mise au point sur émulateur : si quelque chose coince sur ton téléphone, signale-le dans les [Issues](https://github.com/DevLuho/ChaosClip/issues).
 
 ## Utilisation
 
@@ -190,6 +192,7 @@ Toutes les touches : bouton **?** (ou touche <kbd>?</kbd>). Elles se changent da
 | Couper le son / plein écran | <kbd>U</kbd> / <kbd>F</kbd> |
 | Aperçu de l'image / aperçu et poids | <kbd>A</kbd> / <kbd>E</kbd> |
 | Exporter | <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> |
+| Copier le dernier export | <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>C</kbd> |
 | Annuler / rétablir | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> |
 | Nouvel onglet / fermer / rouvrir | <kbd>Ctrl</kbd>+<kbd>T</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>T</kbd> |
 | Onglet suivant / précédent | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>Tab</kbd> |
@@ -216,8 +219,8 @@ Réglages › ChaosBooru › **Se connecter à Chaos Tools** (appli Windows : la
 Pour sortir plusieurs passages d'un même épisode d'une traite.
 
 1. Ouvre l’épisode, marque un passage avec <kbd>I</kbd> et <kbd>O</kbd>, donne-lui un nom si tu veux (**Nommer**), puis clique sur **Ajouter ce passage** (ligne « Plusieurs GIF », sous la frise) ou appuie sur <kbd>Maj</kbd>+<kbd>Entrée</kbd>. Répète pour les autres passages.
-2. Clique sur **Voir les passages**, à côté, ou ouvre **Séries** en haut de la fenêtre. Tu peux réordonner les passages, indiquer la source, l’œuvre et la saga, et **Préparer tous les fichiers**. Coche **GIF seulement** si tu n'as pas besoin du WebP pour ChaosBooru : il n'est alors ni encodé ni attendu.
-3. Relis chaque extrait avec ses deux fichiers, puis valide-le. **Copier le GIF** et **Glisser le GIF** servent à joindre le fichier dans Discord. Le WebP s’ouvre dans l’éditeur ChaosBooru avec son brouillon local. Tu peux enregistrer un brouillon sur le site, soumettre le clip ou télécharger le WebP avec son classement intégré.
+2. Clique sur **Voir les passages**, à côté, ou ouvre **Séries** en haut de la fenêtre. Tu peux réordonner les passages, indiquer la source, l’œuvre et la saga, et **Préparer tous les fichiers**. Coche **GIF seulement** si tu n'as pas besoin du WebP pour ChaosBooru, ou **WebP seulement** si tu n'as pas besoin du GIF pour Discord : l'autre fichier n'est alors ni encodé ni attendu.
+3. Relis chaque extrait avec ses fichiers, puis valide-le ; **Tout valider** valide d'un coup tous ceux qui sont prêts. **Copier le GIF** et **Glisser le GIF** servent à joindre le fichier dans Discord. Le WebP s’ouvre dans l’éditeur ChaosBooru avec son brouillon local. Tu peux enregistrer un brouillon sur le site, soumettre le clip ou télécharger le WebP avec son classement intégré.
 
 **Importer en lot sur ChaosBooru** ouvre la page « Importer un lot » du site elle-même, chargée en direct depuis Chaos Tools, avec les extraits validés de la série déjà dedans : leur fiche remplie dans ChaosClip est conservée (WebP avec classement intégré), les informations de l'épisode servent de classement commun, et la page du site vérifie, envoie et soumet tous les extraits à la suite. Le staff reçoit une seule notification pour le lot, et la série affiche ensuite l'état de chaque extrait. Un extrait envoyé seul depuis sa contribution porte lui aussi l'identifiant de lot de sa série.
 
@@ -232,7 +235,9 @@ Les séries et les brouillons locaux sont sauvegardés au fil de l’eau. À la 
 
 ## Développement
 
-Une interface web sans framework (`public/`), servie par un serveur Express local (`server.js`, `lib/`) qui pilote ffmpeg, ffprobe, gifsicle et yt-dlp, le tout emballé dans Electron (`electron/`). Node.js 18 ou plus récent.
+Une interface web sans framework (`public/`), servie par un serveur Express local (`server.js`, `lib/`) qui pilote ffmpeg, ffprobe, gifsicle et yt-dlp, le tout emballé dans Electron (`electron/`). Les règles à connaître avant de modifier le code sont dans [`AGENTS.md`](AGENTS.md).
+
+Node.js 18 ou plus récent suffit pour lancer l'appli ; il faut Node.js 22.12 ou plus récent pour construire l'installateur. Après avoir cloné le dépôt, lance `npm ci` : toutes les commandes ci-dessous en dépendent, `mcp.js` aussi.
 
 | Commande | Effet |
 |---|---|
@@ -246,11 +251,17 @@ Chaque push sur `main` et chaque pull request lancent les tests sur Windows et L
 
 **ffmpeg de l'appli Windows** : l'édition complète de [Gyan](https://www.gyan.dev/ffmpeg/builds/), pour son décodeur AV1 dav1d (environ 4 fois plus rapide sur les vidéos AV1 de YouTube). `node build/ffmpeg.js` la télécharge dans `vendor/ffmpeg` (version et empreinte figées dans le script) ; l'installateur le fait de lui-même, et ChaosClip la prend dès qu'elle est là, tests compris. Sans elle, en développement, c'est celle de `ffmpeg-static`.
 
-**Publier une version** : changer `version` dans `package.json`, pousser, puis *Actions › Release › Run workflow* : il crée le tag `vX.Y.Z`, construit l'installateur et le publie dans les Releases, où l'appli installée va chercher ses mises à jour. Ensuite, `npm run apk` sur le PC qui détient la clé de signature (`android/keystore.properties`) y joint l'APK des téléphones (celui de l'émulateur, x86_64, reste dans `android/app/build/outputs/apk/release/`) : l'appli Android ne propose une version que lorsque son APK est là.
+**Publier une version** :
+
+1. `npm version X.Y.Z --no-git-tag-version` (change `package.json` et `package-lock.json`), puis un commit intitulé `Version X.Y.Z`, poussé sur `main`. Dès ce push, les copies clonées ou téléchargées en zip annoncent la nouvelle version : passer aussitôt à l'étape 2.
+2. *Actions › Release › Run workflow* : il crée le tag `vX.Y.Z`, construit l'installateur et le publie dans les Releases, où l'appli installée va chercher ses mises à jour. Les titres des commits depuis la version précédente deviennent les notes de version, affichées dans la fenêtre **Nouveautés** de l'appli.
+3. `npm run apk`, sous Windows avec `gh` connecté, sur le PC qui détient la clé de signature (`android/keystore.properties`) : il joint à la release l'APK des téléphones (celui de l'émulateur, x86_64, reste dans `android/app/build/outputs/apk/release/`). L'appli Android ne propose une version que lorsque son APK est là.
+
+Ne jamais lancer `npm run apk` sans `android/keystore.properties` : la commande signerait l'APK avec la clé de test de la machine et remplacerait quand même celui de la release. Android refuserait alors la mise à jour chez tous ceux qui ont déjà l'appli.
 
 **Appli Android** (`android/`) : le même serveur, lancé dans l'appli par [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile) et affiché dans une WebView ; ffmpeg et yt-dlp viennent de [youtubedl-android](https://github.com/yausername/youtubedl-android). `gradlew assembleDebug` dans `android/` construit un APK de test (Android SDK, NDK et CMake requis).
 
-**Claude Code** (`mcp.js`) : un serveur MCP local donne à Claude les outils `ouvrir`, `source`, `image`, `estimer`, `exporter`, `tache`, `annuler`, `file` et `historique`, pour ouvrir une vidéo, regarder une image, lancer un export et le suivre. Il est déclaré dans `.mcp.json` : lance `claude` à la racine du dépôt et accepte le serveur `chaosclip` (`/mcp` montre son état). Ailleurs : `claude mcp add chaosclip -- node C:\chemin\vers\ChaosClip\mcp.js`. Le script se branche sur le ChaosClip déjà ouvert, dont il lit le port dans `data/serveur.json` ; sinon il lance le serveur du dépôt sans fenêtre, avec ses données à part dans `%APPDATA%\chaosclip-mcp`. Pour toujours passer par le code du dépôt, même appli ouverte, donne-lui un dossier à lui dans `.mcp.json` : `"env": { "CHAOSCLIP_DATA": "C:\\chemin\\vers\\un\\dossier" }`. Il ne parle qu'en stdio et n'ouvre aucun port.
+**Claude Code** (`mcp.js`) : un serveur MCP local donne à Claude les outils `ouvrir`, `source`, `image`, `estimer`, `exporter`, `tache`, `annuler`, `file` et `historique`, pour ouvrir une vidéo, regarder une image, lancer un export et le suivre. Il est déclaré dans `.mcp.json` : lance `claude` à la racine du dépôt et accepte le serveur `chaosclip` (`/mcp` montre son état). Ailleurs : `claude mcp add chaosclip -- node C:\chemin\vers\ChaosClip\mcp.js`. Le script se branche sur le ChaosClip déjà ouvert, dont il lit le port dans `data/serveur.json` ; sinon il lance le serveur du dépôt sans fenêtre, avec ses données à part dans `%APPDATA%\chaosclip-mcp`. Pour toujours passer par le code du dépôt, même appli ouverte, donne-lui un dossier à lui dans `.mcp.json` : `"env": { "CHAOSCLIP_DATA": "C:\\chemin\\vers\\un\\dossier" }`. Claude et le script se parlent en stdio ; le serveur lancé par le script n'écoute que sur 127.0.0.1, sur un port libre, et s'arrête avec Claude Code.
 
 ## Licence
 
