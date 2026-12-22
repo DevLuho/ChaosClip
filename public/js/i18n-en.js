@@ -748,6 +748,7 @@ export default {
   "Temporaires": "Temporary",
   "{s} libérés": "{s} freed",
   "Mise à jour de yt-dlp…": "Updating yt-dlp…",
+  "yt-dlp : Connexion refusée : ton appareil ne reconnaît pas le certificat reçu. Cela vient souvent du réseau (entreprise, école) ou d’un antivirus : essaie depuis un autre réseau et vérifie l’heure de ton appareil.": "yt-dlp: connection refused, your device does not recognize the certificate it received. This often comes from the network (company, school) or an antivirus: try another network and check your device's clock.",
   "(journal vide)": "(log empty)",
   "Rapport copié": "Report copied",
   "ChaosClip est à jour ({v})": "ChaosClip is up to date ({v})",
